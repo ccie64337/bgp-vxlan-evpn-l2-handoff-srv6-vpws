@@ -91,6 +91,16 @@ EP-REMOTE 10.100.100.12/24
   - PE01: `FC00:100:1::/48`
   - PE02: `FC00:100:2::/48`
 
+### Logical pseudowire
+
+The dashed purple line between PE01 and PE02 is a **logical EVPN VPWS
+pseudowire**, not a physical link. It represents VC 100 signaled between the
+two PEs and carried over SRv6 through P01/P02. The physical underlay remains:
+
+```text
+PE01 ── P01 / P02 ── PE02
+```
+
 ### Traffic path
 
 ```text

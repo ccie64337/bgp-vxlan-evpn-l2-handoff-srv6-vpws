@@ -96,6 +96,13 @@ The Nexus 9000v underlay links are point-to-point and use MTU `9216`.
 The service is point-to-point. There is no ESI multihoming and no all-active
 access.
 
+## Logical pseudowire
+
+The topology shows a dashed purple line between PE01 and PE02. This is the
+logical EVPN VPWS pseudowire for VC 100, not a physical PE-to-PE link. The
+service is carried over SRv6 with P01/P02 providing transit. The physical
+paths remain PE01 ↔ P01/P02 and PE02 ↔ P01/P02.
+
 ## Traffic path
 
 ### EP-DC → EP-REMOTE
