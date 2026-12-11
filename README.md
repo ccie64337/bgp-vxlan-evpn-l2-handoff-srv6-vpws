@@ -1,0 +1,252 @@
+# DCI L2 Handoff — EVPN VPWS over SRv6 Lab
+
+A DCI Layer 2 handoff lab built in EVE-NG. A VLAN is stretched between a
+Nexus 9000v EVPN/VXLAN fabric and a remote endpoint through an EVPN VPWS
+service carried over an SRv6 WAN.
+
+The design demonstrates:
+
+- EVPN/VXLAN in the DC fabric
+- OSPF underlay on the Nexus 9000v fabric
+- EVPN VPWS over SRv6 between two C8000v PEs
+- IS-IS transit with ECMP across two XRd P routers
+- Direct P01 ↔ P02 connectivity, with no PE-to-PE link
+- Endpoint-to-endpoint Layer 2 reachability
+
+![DCI L2 handoff topology](topology/topology.png)
+
+Animated topology: [topology.gif](topology/topology.gif)
+
+## Lab summary
+
+| Area | Role | Devices |
+|---|---|---|
+| DC fabric | EVPN/VXLAN | SPN01, LF01, LF02, BL01 |
+| SP / WAN | IS-IS + SRv6 transit | P01, P02 |
+| VPWS edge | EVPN VPWS PEs | PE01, PE02 |
+| Endpoints | Linux hosts | EP-DC, EP-REMOTE |
+
+- **DC AS:** `65000`
+- **WAN AS:** `65100`
+- **DC underlay:** OSPF process `UNDERLAY`, area `0.0.0.0`
+- **WAN underlay:** IS-IS `CORE`
+- **VPWS:** EVPN VPWS, VC `100`
+- **Endpoint subnet:** `10.100.100.0/24`
+- **Anycast gateway:** `10.100.100.1`
+- **VLAN:** `100`
+- **VXLAN VNI for VLAN 100:** `10000`
+- **VRF:** `gpo`
+- **L3 VNI:** `50000`
+
+## Design
+
+```text
+EP-DC 10.100.100.11/24
+   │  LF01 E1/6, VLAN 100
+LF01 ── EVPN/VXLAN VTEP
+   │
+SPN01 ── OSPF underlay spine
+   │
+BL01 ── EVPN/VXLAN border VTEP
+   │  BL01 E1/4, VLAN 100
+PE01 ── EVPN VPWS PE, SRv6
+   │
+P01 / P02 ── IS-IS transit, ECMP, direct Gi0/0/0/4
+   │
+PE02 ── EVPN VPWS PE, SRv6
+   │  PE02 Gi4, VLAN 100
+EP-REMOTE 10.100.100.12/24
+```
+
+### DC fabric
+
+- **SPN01** is the OSPF underlay spine.
+- **LF01** is the local VTEP and the anycast gateway for VLAN 100.
+- **LF02** is a second leaf in the EVPN/VXLAN fabric.
+- **BL01** is the border VTEP and the Layer 2 handoff point toward PE01.
+- VLAN 100 uses VNI `10000`.
+- The tenant VRF is `gpo`, using L3 VNI `50000`.
+- All Nexus 9000v underlay links use point-to-point OSPF and MTU `9216`.
+
+### WAN / SP
+
+- **P01** and **P02** are XRd routers running IS-IS `CORE`.
+- **P01 ↔ P02** is a direct link on `Gi0/0/0/4`.
+- **PE01** is dual-homed to P01 (`Gi1`) and P02 (`Gi2`).
+- **PE02** is dual-homed to P01 (`Gi1`) and P02 (`Gi2`).
+- There is **no PE01 ↔ PE02 direct link**.
+- IS-IS installs equal-cost paths between the PE loopbacks, so SRv6 traffic is
+  ECMP-hashed across P01 and P02.
+
+### VPWS
+
+- PE01 Gi4 is the local AC toward BL01.
+- PE02 Gi4 is the remote AC toward EP-REMOTE.
+- EVPN VPWS instance `100` is configured on both PEs.
+- The service is point-to-point and uses SRv6 encapsulation.
+- PE loopbacks:
+  - PE01: `FC00:11::1/128`
+  - PE02: `FC00:12::2/128`
+- SRv6 locators:
+  - PE01: `FC00:100:1::/48`
+  - PE02: `FC00:100:2::/48`
+
+### Traffic path
+
+```text
+EP-DC
+  → LF01 E1/6
+  → LF01 VXLAN encapsulation
+  → SPN01
+  → BL01 VXLAN decapsulation
+  → BL01 E1/4
+  → PE01 Gi4 AC
+  → PE01 EVPN VPWS / SRv6
+  → P01 or P02 (ECMP)
+  → PE02
+  → PE02 Gi4 AC
+  → EP-REMOTE
+```
+
+## Platforms and versions
+
+| Platform | Devices | OS / version |
+|---|---|---|
+| Cisco Nexus 9000v | SPN01, LF01, LF02, BL01 | NX-OS 10.6(4) |
+| Cisco XRd vRouter | P01, P02 | IOS XR 26.2.2 |
+| Cisco Catalyst 8000V | PE01, PE02 | IOS XE 26.02.01 |
+| Linux host | EP-DC, EP-REMOTE | Debian GNU/Linux 12 (bookworm), kernel 6.1.0-54-cloud-amd64 |
+| EVE-NG | Lab server | 7.4.0-2-PRO |
+
+## IP plan
+
+### Loopbacks and SRv6
+
+| Device | IPv4 loopback | IPv6 loopback | SRv6 locator |
+|---|---|---|---|
+| SPN01 | `10.255.0.1/32` | — | — |
+| LF01 | `10.255.0.2/32` | — | — |
+| LF02 | `10.255.0.3/32` | — | — |
+| BL01 | `10.255.0.4/32` | — | — |
+| P01 | `10.255.0.11/32` | `fc00:21::1/128` | `fc00:100:11::/48` |
+| P02 | `10.255.0.12/32` | `fc00:22::2/128` | `fc00:100:12::/48` |
+| PE01 | — | `FC00:11::1/128` | `FC00:100:1::/48` |
+| PE02 | — | `FC00:12::2/128` | `FC00:100:2::/48` |
+
+### DC underlay links
+
+| Link | Subnet |
+|---|---|
+| SPN01 E1/1 ↔ LF01 E1/1 | `10.0.1.0/30` |
+| SPN01 E1/2 ↔ LF02 E1/1 | `10.0.1.4/30` |
+| SPN01 E1/3 ↔ BL01 E1/1 | `10.0.1.8/30` |
+
+### Endpoints
+
+| Host | IP | Gateway | Attachment |
+|---|---|---|---|
+| EP-DC | `10.100.100.11/24` | `10.100.100.1` | LF01 E1/6, VLAN 100 |
+| EP-REMOTE | `10.100.100.12/24` | `10.100.100.1` | PE02 Gi4, VLAN 100 |
+
+## Link plan
+
+| Device A | Interface | Device B | Interface | Role |
+|---|---|---|---|---|
+| SPN01 | E1/1 | LF01 | E1/1 | OSPF underlay |
+| SPN01 | E1/2 | LF02 | E1/1 | OSPF underlay |
+| SPN01 | E1/3 | BL01 | E1/1 | OSPF underlay |
+| LF01 | E1/6 | EP-DC | e0 | Access VLAN 100 |
+| BL01 | E1/4 | PE01 | Gi4 | L2 AC, VLAN 100 |
+| P01 | Gi0/0/0/0 | PE01 | Gi1 | IS-IS |
+| P02 | Gi0/0/0/0 | PE01 | Gi2 | IS-IS |
+| P01 | Gi0/0/0/1 | PE02 | Gi1 | IS-IS |
+| P02 | Gi0/0/0/1 | PE02 | Gi2 | IS-IS |
+| P01 | Gi0/0/0/4 | P02 | Gi0/0/0/4 | Direct P core link |
+| PE02 | Gi4 | EP-REMOTE | e0 | L2 AC, VLAN 100 |
+
+## Validation
+
+```text
+OSPF on SPN01:
+  LF01  FULL
+  LF02  FULL
+  BL01  FULL
+
+IS-IS on PE01:
+  P01   UP
+  P02   UP
+
+EVPN VPWS:
+  PE01 VC 100  up
+  PE02 VC 100  up
+
+Endpoint test:
+  EP-DC 10.100.100.11 → EP-REMOTE 10.100.100.12 : 0% loss
+  EP-REMOTE 10.100.100.12 → EP-DC 10.100.100.11 : 0% loss
+```
+
+More detail: [docs/validation.md](docs/validation.md)
+
+## EVE-NG import
+
+The lab topology is included as:
+
+- [`topology/topology.unl`](topology/topology.unl)
+
+Import it into EVE-NG and start the nodes. The `.unl` uses the node names
+shown in the topology diagram. Console ports are assigned by EVE-NG.
+
+## Configuration files
+
+Captured running configurations are in:
+
+- [`configs/nxos/`](configs/nxos) — SPN01, LF01, LF02, BL01
+- [`configs/iosxr/`](configs/iosxr) — P01, P02
+- [`configs/iosxe/`](configs/iosxe) — PE01, PE02
+- [`configs/hosts/`](configs/hosts) — EP-DC, EP-REMOTE
+
+Passwords, secrets, SNMP communities, and keys have been redacted. Some
+captured configurations may contain residual test stanzas from earlier lab
+iterations; the active topology and service are described above.
+
+## Repository layout
+
+```text
+.
+├── README.md
+├── topology/
+│   ├── topology.drawio
+│   ├── topology.svg
+│   ├── topology.png
+│   ├── topology.gif
+│   └── topology.unl
+├── configs/
+│   ├── nxos/
+│   ├── iosxr/
+│   ├── iosxe/
+│   └── hosts/
+└── docs/
+    ├── architecture.md
+    ├── ip-plan.md
+    └── validation.md
+```
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [IP plan](docs/ip-plan.md)
+- [Validation](docs/validation.md)
+
+## Related lab
+
+The NX-OS EVPN/VXLAN and SRv6 patterns in this lab follow the style of:
+
+- [bgp-vxlan-evpn-srv6-l3vpn-lab](https://github.com/ccie64337/bgp-vxlan-evpn-srv6-l3vpn-lab)
+
+That lab is an EVPN/VXLAN-to-SRv6 L3VPN design; this lab is an EVPN VPWS
+Layer 2 handoff, so the service configuration is different.
+
+## Credentials
+
+All credentials, password hashes, SNMP keys, and tokens have been redacted.
+Replace the placeholders before rebuilding the lab.

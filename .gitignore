@@ -1,0 +1,14 @@
+# Local artifacts
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+
+# Credentials
+*.pem
+*.key
+*.p12
