@@ -45,6 +45,10 @@
 | Subnet | `10.100.100.0/24` |
 | Anycast gateway | `10.100.100.1` |
 | VXLAN VNI | `10000` |
+| VLAN | `200` |
+| Subnet | `10.200.200.0/24` |
+| Gateway | none (same-subnet L2 test) |
+| VXLAN VNI | `20000` |
 | Tenant VRF | `gpo` |
 | L3 VNI | `50000` |
 
@@ -53,7 +57,9 @@
 | Host | IP | Gateway | Attachment |
 |---|---|---|---|
 | EP-DC | `10.100.100.11/24` | `10.100.100.1` | LF01 E1/6, VLAN 100 |
-| EP-REMOTE | `10.100.100.12/24` | `10.100.100.1` | PE02 Gi4, VLAN 100 |
+| EP-REMOTE | `10.100.100.12/24` | `10.100.100.1` | PE02 Gi4, EFP 100 |
+| EP-DC2 | `10.200.200.11/24` | — | LF02 E1/2, VLAN 200 |
+| EP-REMOTE2 | `10.200.200.12/24` | — | PE02 Gi3, EFP 200 |
 
 ## WAN links
 
@@ -73,9 +79,9 @@ also point-to-point IPv6.
 | Item | Value |
 |---|---|
 | Service | EVPN VPWS |
-| Instance | `100` |
+| Instances | `100`, `200` |
 | Encapsulation | SRv6 |
-| PE01 AC | `Gi4`, VLAN 100 |
-| PE02 AC | `Gi4`, VLAN 100 |
+| PE01 AC | `Gi4` EFP 100 / EFP 200 |
+| PE02 AC | `Gi4` EFP 100 / `Gi3` EFP 200 |
 | PE01 loopback | `FC00:11::1` |
 | PE02 loopback | `FC00:12::2` |

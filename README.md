@@ -1,14 +1,15 @@
 # DCI L2 Handoff — EVPN VPWS over SRv6 Lab
 
-A DCI Layer 2 handoff lab built in EVE-NG. A VLAN is stretched between a
-Nexus 9000v EVPN/VXLAN fabric and a remote endpoint through an EVPN VPWS
-service carried over an SRv6 WAN.
+A DCI Layer 2 handoff lab built in EVE-NG. Two VLANs are stretched between a
+Nexus 9000v EVPN/VXLAN fabric and remote endpoints through EVPN VPWS
+services carried over an SRv6 WAN.
 
 The design demonstrates:
 
 - EVPN/VXLAN in the DC fabric
 - OSPF underlay on the Nexus 9000v fabric
 - EVPN VPWS over SRv6 between two C8000v PEs
+- EFP attachment circuits with VLAN 100 and VLAN 200 services
 - IS-IS transit with ECMP across two XRd P routers
 - Direct P01 ↔ P02 connectivity, with no PE-to-PE link
 - Endpoint-to-endpoint Layer 2 reachability
@@ -24,38 +25,38 @@ Animated topology: [topology.gif](topology/topology.gif)
 | DC fabric | EVPN/VXLAN | SPN01, LF01, LF02, BL01 |
 | SP / WAN | IS-IS + SRv6 transit | P01, P02 |
 | VPWS edge | EVPN VPWS PEs | PE01, PE02 |
-| Endpoints | Linux hosts | EP-DC, EP-REMOTE |
+| Endpoints | Linux hosts | EP-DC, EP-REMOTE, EP-DC2, EP-REMOTE2 |
 
 - **DC AS:** `65000`
 - **WAN AS:** `65100`
 - **DC underlay:** OSPF process `UNDERLAY`, area `0.0.0.0`
 - **WAN underlay:** IS-IS `CORE`
-- **VPWS:** EVPN VPWS, VC `100`
-- **Endpoint subnet:** `10.100.100.0/24`
-- **Anycast gateway:** `10.100.100.1`
-- **VLAN:** `100`
-- **VXLAN VNI for VLAN 100:** `10000`
+- **VPWS:** EVPN VPWS, VC `100` and VC `200`
+- **Endpoint subnets:** `10.100.100.0/24` and `10.200.200.0/24`
+- **Anycast gateway:** `10.100.100.1` for VLAN 100; VLAN 200 is tested as same-subnet L2
+- **VLANs:** `100` and `200`
+- **VXLAN VNIs:** `10000` (VLAN 100), `20000` (VLAN 200)
 - **VRF:** `gpo`
 - **L3 VNI:** `50000`
 
 ## Design
 
 ```text
-EP-DC 10.100.100.11/24
-   │  LF01 E1/6, VLAN 100
-LF01 ── EVPN/VXLAN VTEP
-   │
-SPN01 ── OSPF underlay spine
+EP-DC   10.100.100.11/24        EP-DC2   10.200.200.11/24
+   │  LF01 E1/6, VLAN 100           │  LF02 E1/2, VLAN 200
+LF01 ── EVPN/VXLAN VTEP          LF02 ── EVPN/VXLAN VTEP
+   │                                  │
+SPN01 ────── OSPF underlay spine ──────┘
    │
 BL01 ── EVPN/VXLAN border VTEP
-   │  BL01 E1/4, VLAN 100
-PE01 ── EVPN VPWS PE, SRv6
+   │  BL01 E1/4 trunk: VLAN 100 + 200
+PE01 ── EVPN VPWS PE, SRv6, EFP
    │
 P01 / P02 ── IS-IS transit, ECMP, direct Gi0/0/0/4
    │
-PE02 ── EVPN VPWS PE, SRv6
-   │  PE02 Gi4, VLAN 100
-EP-REMOTE 10.100.100.12/24
+PE02 ── EVPN VPWS PE, SRv6, EFP
+   │  Gi4 VLAN 100          Gi3 VLAN 200
+EP-REMOTE 10.100.100.12/24   EP-REMOTE2 10.200.200.12/24
 ```
 
 ### DC fabric
@@ -64,7 +65,7 @@ EP-REMOTE 10.100.100.12/24
 - **LF01** is the local VTEP and the anycast gateway for VLAN 100.
 - **LF02** is a second leaf in the EVPN/VXLAN fabric.
 - **BL01** is the border VTEP and the Layer 2 handoff point toward PE01.
-- VLAN 100 uses VNI `10000`.
+- VLAN 100 uses VNI `10000`; VLAN 200 uses VNI `20000`.
 - The tenant VRF is `gpo`, using L3 VNI `50000`.
 - All Nexus 9000v underlay links use point-to-point OSPF and MTU `9216`.
 
@@ -80,10 +81,15 @@ EP-REMOTE 10.100.100.12/24
 
 ### VPWS
 
-- PE01 Gi4 is the local AC toward BL01.
-- PE02 Gi4 is the remote AC toward EP-REMOTE.
-- EVPN VPWS instance `100` is configured on both PEs.
-- The service is point-to-point and uses SRv6 encapsulation.
+- PE01 Gi4 is the local AC toward BL01, using two EFP service instances:
+  - `service instance 100` — `encapsulation dot1q 100`
+  - `service instance 200` — `encapsulation dot1q 200`
+- Both PE01 EFPs use `rewrite ingress tag pop 1 symmetric` so the tag is
+  removed on ingress and restored on egress.
+- PE02 Gi4 is the remote AC toward EP-REMOTE (untagged EFP 100).
+- PE02 Gi3 is the remote AC toward EP-REMOTE2 (untagged EFP 200).
+- EVPN VPWS instances `100` and `200` are configured on both PEs.
+- The services are point-to-point and use SRv6 encapsulation.
 - PE loopbacks:
   - PE01: `FC00:11::1/128`
   - PE02: `FC00:12::2/128`
@@ -105,27 +111,41 @@ PE01 ── P01 / P02 ── PE02
 
 ```text
 EP-DC
-  → LF01 E1/6
-  → LF01 VXLAN encapsulation
+  → LF01 E1/6 (VLAN 100)
+  → LF01 VXLAN VNI 10000
   → SPN01
   → BL01 VXLAN decapsulation
-  → BL01 E1/4
-  → PE01 Gi4 AC
-  → PE01 EVPN VPWS / SRv6
+  → BL01 E1/4 trunk (VLAN 100)
+  → PE01 Gi4 EFP 100
+  → PE01 EVPN VPWS VC 100 / SRv6
   → P01 or P02 (ECMP)
   → PE02
-  → PE02 Gi4 AC
+  → PE02 Gi4 EFP 100 (untagged)
   → EP-REMOTE
+
+EP-DC2
+  → LF02 E1/2 (VLAN 200)
+  → LF02 VXLAN VNI 20000
+  → SPN01
+  → BL01 VXLAN decapsulation
+  → BL01 E1/4 trunk (VLAN 200)
+  → PE01 Gi4 EFP 200
+  → PE01 EVPN VPWS VC 200 / SRv6
+  → P01 or P02 (ECMP)
+  → PE02
+  → PE02 Gi3 EFP 200 (untagged)
+  → EP-REMOTE2
 ```
 
 ## Platforms and versions
 
 | Platform | Devices | OS / version |
 |---|---|---|
-| Cisco Nexus 9000v | SPN01, LF01, LF02, BL01 | NX-OS 10.6(4) |
+| Cisco Nexus 9000v | SPN01, LF01 | NX-OS 10.6(4) |
+| Cisco Nexus 9000v | LF02, BL01 | NX-OS 10.6(3) |
 | Cisco XRd vRouter | P01, P02 | IOS XR 26.2.2 |
 | Cisco Catalyst 8000V | PE01, PE02 | IOS XE 26.02.01 |
-| Linux host | EP-DC, EP-REMOTE | Debian GNU/Linux 12 (bookworm), kernel 6.1.0-54-cloud-amd64 |
+| Linux host | EP-DC, EP-REMOTE, EP-DC2, EP-REMOTE2 | Debian GNU/Linux 12 (bookworm), kernel 6.1.0-54-cloud-amd64 |
 | EVE-NG | Lab server | 7.4.0-2-PRO |
 
 ## IP plan
@@ -156,7 +176,9 @@ EP-DC
 | Host | IP | Gateway | Attachment |
 |---|---|---|---|
 | EP-DC | `10.100.100.11/24` | `10.100.100.1` | LF01 E1/6, VLAN 100 |
-| EP-REMOTE | `10.100.100.12/24` | `10.100.100.1` | PE02 Gi4, VLAN 100 |
+| EP-REMOTE | `10.100.100.12/24` | `10.100.100.1` | PE02 Gi4, EFP 100 |
+| EP-DC2 | `10.200.200.11/24` | — (same-subnet L2) | LF02 E1/2, VLAN 200 |
+| EP-REMOTE2 | `10.200.200.12/24` | — (same-subnet L2) | PE02 Gi3, EFP 200 |
 
 ## Link plan
 
@@ -166,13 +188,15 @@ EP-DC
 | SPN01 | E1/2 | LF02 | E1/1 | OSPF underlay |
 | SPN01 | E1/3 | BL01 | E1/1 | OSPF underlay |
 | LF01 | E1/6 | EP-DC | e0 | Access VLAN 100 |
-| BL01 | E1/4 | PE01 | Gi4 | L2 AC, VLAN 100 |
+| BL01 | E1/4 | PE01 | Gi4 | L2 trunk, VLAN 100 + 200 |
 | P01 | Gi0/0/0/0 | PE01 | Gi1 | IS-IS |
 | P02 | Gi0/0/0/0 | PE01 | Gi2 | IS-IS |
 | P01 | Gi0/0/0/1 | PE02 | Gi1 | IS-IS |
 | P02 | Gi0/0/0/1 | PE02 | Gi2 | IS-IS |
 | P01 | Gi0/0/0/4 | P02 | Gi0/0/0/4 | Direct P core link |
-| PE02 | Gi4 | EP-REMOTE | e0 | L2 AC, VLAN 100 |
+| PE02 | Gi4 | EP-REMOTE | e0 | L2 AC, EFP 100 |
+| LF02 | E1/2 | EP-DC2 | e0 | Access VLAN 200 |
+| PE02 | Gi3 | EP-REMOTE2 | e0 | L2 AC, EFP 200 |
 
 ## Validation
 
@@ -189,10 +213,14 @@ IS-IS on PE01:
 EVPN VPWS:
   PE01 VC 100  up
   PE02 VC 100  up
+  PE01 VC 200  up
+  PE02 VC 200  up
 
 Endpoint test:
   EP-DC 10.100.100.11 → EP-REMOTE 10.100.100.12 : 0% loss
   EP-REMOTE 10.100.100.12 → EP-DC 10.100.100.11 : 0% loss
+  EP-DC2 10.200.200.11 → EP-REMOTE2 10.200.200.12 : 0% loss
+  EP-REMOTE2 10.200.200.12 → EP-DC2 10.200.200.11 : 0% loss
 ```
 
 More detail: [docs/validation.md](docs/validation.md)
@@ -213,7 +241,7 @@ Captured running configurations are in:
 - [`configs/nxos/`](configs/nxos) — SPN01, LF01, LF02, BL01
 - [`configs/iosxr/`](configs/iosxr) — P01, P02
 - [`configs/iosxe/`](configs/iosxe) — PE01, PE02
-- [`configs/hosts/`](configs/hosts) — EP-DC, EP-REMOTE
+- [`configs/hosts/`](configs/hosts) — EP-DC, EP-REMOTE, EP-DC2, EP-REMOTE2
 
 Passwords, secrets, SNMP communities, and keys have been redacted. Some
 captured configurations may contain residual test stanzas from earlier lab
