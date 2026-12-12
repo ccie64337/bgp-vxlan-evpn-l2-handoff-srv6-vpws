@@ -51,6 +51,8 @@
 | VXLAN VNI | `20000` |
 | Tenant VRF | `prod` |
 | L3 VNI | `50000` |
+| L3 transit VLAN | `2000` |
+| L3 transit SVI | `10.200.0.1/24` |
 
 ## Endpoints
 
