@@ -2,13 +2,6 @@
 
 > Private lab credentials. Do not publish this repository or share this file.
 
-## EVE-NG
-
-| Item | Username | Password |
-|---|---|---|
-| EVE-NG web UI / API | `admin` | `eve` |
-| EVE-NG lab owner | `pkazemian` | Use your assigned EVE-NG password |
-
 ## Nexus 9000v — SPN01, LF01, LF02, BL01
 
 | Item | Username | Password |
@@ -40,6 +33,6 @@ The console starts at `PE01>` / `PE02>`. Enter `enable` and use the enable passw
 
 ## Notes
 
-- The EVE-NG host SSH root credential is intentionally not stored here.
+- EVE-NG management/UI/API and host SSH credentials are intentionally not stored here.
 - Passwords are stored in plain text only because this is a private training lab.
 - Rotate the EVE-NG and device passwords before exposing the lab to shared or untrusted networks.
