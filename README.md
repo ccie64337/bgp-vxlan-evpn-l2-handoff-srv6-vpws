@@ -32,11 +32,11 @@ Ethernet over SRv6.
 
 
 
-Animated topology: [topology.gif](topology/topology.gif)
+Topology GIF view: [topology.gif](topology/topology.gif)
 
 > The editable source of truth is [`topology/topology.drawio`](topology/topology.drawio);
-> the PNG/SVG/GIF exports are retained as views of the lab. The drawio source
-> includes the VLAN 200 endpoints and EFP handoff.
+> the PNG/SVG/GIF exports are generated from the drawio source.
+> The editable drawio source remains authoritative.
 
 ## Lab summary
 
