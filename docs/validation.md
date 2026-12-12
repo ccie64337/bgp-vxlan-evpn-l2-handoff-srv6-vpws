@@ -49,7 +49,7 @@ BGP EVPN PE01 ↔ PE02: up
 ## Anycast gateway
 
 ```text
-VLAN 100 gateway: 10.100.100.1
+VLAN 100 gateway: 10.100.100.254
 VLAN 200 gateway: 10.200.200.254
 
 EP201 → 10.200.200.254: 0% loss

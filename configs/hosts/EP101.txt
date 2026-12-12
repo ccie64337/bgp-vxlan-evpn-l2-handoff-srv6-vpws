@@ -3,5 +3,5 @@ OS: Debian GNU/Linux 12 (bookworm)
 Kernel: 6.1.0-54-cloud-amd64
 Interface: eth0
 IP address: 10.100.100.11/24
-Default gateway: 10.100.100.1
+Default gateway: 10.100.100.254
 Access: LF01 Ethernet1/6, VLAN 100
