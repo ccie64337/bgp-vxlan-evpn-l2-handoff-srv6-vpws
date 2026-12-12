@@ -56,7 +56,7 @@ Topology GIF view: [topology.gif](topology/topology.gif)
 - **Anycast gateways:** `10.100.100.254` for VLAN 100, `10.200.200.254` for VLAN 200
 - **VLANs:** `100` and `200`
 - **VXLAN VNIs:** `10000` (VLAN 100), `20000` (VLAN 200)
-- **VRF:** `gpo`
+- **VRF:** `prod`
 - **L3 VNI:** `50000`
 
 ## Design
@@ -86,7 +86,7 @@ EP102 10.100.100.12/24   EP202 10.200.200.12/24
 - **LF02** is a second leaf in the EVPN/VXLAN fabric.
 - **BL01** is the border VTEP and the Layer 2 handoff point toward PE01.
 - VLAN 100 uses VNI `10000`; VLAN 200 uses VNI `20000`.
-- The tenant VRF is `gpo`, using L3 VNI `50000`.
+- The tenant VRF is `prod`, using L3 VNI `50000`.
 - All Nexus 9000v underlay links use point-to-point OSPF and MTU `9216`.
 
 ### WAN / SP

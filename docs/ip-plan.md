@@ -49,7 +49,7 @@
 | Subnet | `10.200.200.0/24` |
 | Anycast gateway | `10.200.200.254` |
 | VXLAN VNI | `20000` |
-| Tenant VRF | `gpo` |
+| Tenant VRF | `prod` |
 | L3 VNI | `50000` |
 
 ## Endpoints

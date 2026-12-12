@@ -44,7 +44,7 @@ The DC and WAN use separate control planes:
 - VLAN 100 VNI: `10000`
 - VLAN 200: `10.200.200.0/24` with anycast gateway `10.200.200.254`
 - VLAN 200 VNI: `20000`
-- Tenant VRF: `gpo`
+- Tenant VRF: `prod`
 - L3 VNI: `50000`
 
 The Nexus 9000v underlay links are point-to-point and use MTU `9216`.
