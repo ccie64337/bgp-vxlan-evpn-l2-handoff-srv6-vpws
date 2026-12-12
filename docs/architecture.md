@@ -40,9 +40,9 @@ The DC and WAN use separate control planes:
 - OSPF process: `UNDERLAY`
 - OSPF area: `0.0.0.0`
 - VLAN 100: `10.100.100.0/24`
-- Anycast gateway: `10.100.100.1`
+- Anycast gateways: `10.100.100.1` for VLAN 100 and `10.200.200.1` for VLAN 200
 - VLAN 100 VNI: `10000`
-- VLAN 200: `10.200.200.0/24` (same-subnet L2 service)
+- VLAN 200: `10.200.200.0/24` with anycast gateway `10.200.200.1`
 - VLAN 200 VNI: `20000`
 - Tenant VRF: `gpo`
 - L3 VNI: `50000`
@@ -53,7 +53,8 @@ The Nexus 9000v underlay links are point-to-point and use MTU `9216`.
 
 - LF01, LF02, and BL01 are VTEPs.
 - LF01 originates the local VLAN 100 MAC/IP state.
-- LF02 originates the local VLAN 200 MAC/IP state.
+- LF02 originates the local VLAN 200 MAC/IP state and provides the distributed
+  anycast gateway along with BL01.
 - BL01 is the border VTEP that hands VLAN 100 and VLAN 200 to PE01.
 - SPN01 provides underlay reachability between the leaves.
 - The EVPN/VXLAN fabric does not extend across the WAN.
