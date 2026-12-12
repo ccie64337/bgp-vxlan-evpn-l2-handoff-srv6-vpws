@@ -42,9 +42,3 @@ The console uses local login. The `admin` account is privilege 15.
 
 The `admin` account has sudo access. The `root` password is also set to
 `admin` for recovery.
-
-## Notes
-
-- EVE-NG management/UI/API and host SSH credentials are intentionally not stored here.
-- Passwords are intentionally weak because this is a private training lab.
-- Rotate the credentials before exposing the lab to shared or untrusted networks.
