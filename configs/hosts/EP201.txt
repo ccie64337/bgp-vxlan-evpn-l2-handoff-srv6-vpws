@@ -1,4 +1,4 @@
-Hostname: EP-DC2
+Hostname: EP201
 OS: Debian GNU/Linux 12 (bookworm)
 Kernel: 6.1.0-54-cloud-amd64
 Interface: eth0

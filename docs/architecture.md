@@ -8,7 +8,7 @@ an SRv6 WAN.
 
 ```text
 Local DC                                              Remote
-EP-DC / EP-DC2                                        EP-REMOTE / EP-REMOTE2
+EP101 / EP201                                        EP102 / EP202
   │                                                     │
 LF01 / LF02 ── VXLAN ── SPN01 ── BL01   PE02 ── Gi4/Gi3 ─┘
                               │            │
@@ -67,7 +67,7 @@ The Nexus 9000v underlay links are point-to-point and use MTU `9216`.
 | P01 | XRd IS-IS transit router |
 | P02 | XRd IS-IS transit router |
 | PE01 | C8000v EVPN VPWS PE, local AC toward BL01 |
-| PE02 | C8000v EVPN VPWS PE, remote AC toward EP-REMOTE |
+| PE02 | C8000v EVPN VPWS PE, remote AC toward EP102 |
 
 ### Topology properties
 
@@ -94,7 +94,7 @@ The Nexus 9000v underlay links are point-to-point and use MTU `9216`.
 - Encapsulation: SRv6
 - PE01 AC: `Gi4`, EFP 100 (`dot1q 100`) and EFP 200 (`dot1q 200`), toward
   BL01 E1/4 trunk
-- PE02 AC: `Gi4` EFP 100 toward EP-REMOTE; `Gi3` EFP 200 toward EP-REMOTE2
+- PE02 AC: `Gi4` EFP 100 toward EP102; `Gi3` EFP 200 toward EP202
 - Both PE01 EFPs use `rewrite ingress tag pop 1 symmetric`
 - PE01 and PE02 are BGP EVPN neighbors over the SRv6 WAN.
 
@@ -110,9 +110,9 @@ paths remain PE01 ↔ P01/P02 and PE02 ↔ P01/P02.
 
 ## Traffic path
 
-### EP-DC → EP-REMOTE (VLAN 100)
+### EP101 → EP102 (VLAN 100)
 
-1. EP-DC sends an Ethernet frame to LF01 E1/6 on VLAN 100.
+1. EP101 sends an Ethernet frame to LF01 E1/6 on VLAN 100.
 2. LF01 encapsulates the frame in VXLAN (VNI 10000) over the OSPF underlay.
 3. The underlay path is LF01 → SPN01 → BL01.
 4. BL01 decapsulates the VXLAN frame and sends it out E1/4 tagged VLAN 100.
@@ -120,11 +120,11 @@ paths remain PE01 ↔ P01/P02 and PE02 ↔ P01/P02.
 6. PE01 encapsulates the frame for SRv6 and sends it toward PE02.
 7. IS-IS ECMP selects P01 or P02.
 8. PE02 receives the SRv6 packet, decapsulates it, and sends it out Gi4 EFP 100.
-9. EP-REMOTE receives the frame untagged.
+9. EP102 receives the frame untagged.
 
-### EP-DC2 → EP-REMOTE2 (VLAN 200)
+### EP201 → EP202 (VLAN 200)
 
-1. EP-DC2 sends an Ethernet frame to LF02 E1/2 on VLAN 200.
+1. EP201 sends an Ethernet frame to LF02 E1/2 on VLAN 200.
 2. LF02 encapsulates the frame in VXLAN (VNI 20000) over the OSPF underlay.
 3. The underlay path is LF02 → SPN01 → BL01.
 4. BL01 decapsulates the VXLAN frame and sends it out E1/4 tagged VLAN 200.
@@ -132,7 +132,7 @@ paths remain PE01 ↔ P01/P02 and PE02 ↔ P01/P02.
 6. PE01 encapsulates the frame for SRv6 and sends it toward PE02.
 7. IS-IS ECMP selects P01 or P02.
 8. PE02 receives the SRv6 packet, decapsulates it, and sends it out Gi3 EFP 200.
-9. EP-REMOTE2 receives the frame untagged.
+9. EP202 receives the frame untagged.
 
 The reverse paths are symmetric.
 

@@ -29,7 +29,7 @@ Animated topology: [topology.gif](topology/topology.gif)
 | DC fabric | EVPN/VXLAN | SPN01, LF01, LF02, BL01 |
 | SP / WAN | IS-IS + SRv6 transit | P01, P02 |
 | VPWS edge | EVPN VPWS PEs | PE01, PE02 |
-| Endpoints | Linux hosts | EP-DC, EP-REMOTE, EP-DC2, EP-REMOTE2 |
+| Endpoints | Linux hosts | EP101, EP102, EP201, EP202 |
 
 - **DC AS:** `65000`
 - **WAN AS:** `65100`
@@ -46,7 +46,7 @@ Animated topology: [topology.gif](topology/topology.gif)
 ## Design
 
 ```text
-EP-DC   10.100.100.11/24        EP-DC2   10.200.200.11/24
+EP101   10.100.100.11/24        EP201   10.200.200.11/24
    │  LF01 E1/6, VLAN 100           │  LF02 E1/2, VLAN 200
 LF01 ── EVPN/VXLAN VTEP          LF02 ── EVPN/VXLAN VTEP
    │                                  │
@@ -60,7 +60,7 @@ P01 / P02 ── IS-IS transit, ECMP, direct Gi0/0/0/4
    │
 PE02 ── EVPN VPWS PE, SRv6, EFP
    │  Gi4 VLAN 100          Gi3 VLAN 200
-EP-REMOTE 10.100.100.12/24   EP-REMOTE2 10.200.200.12/24
+EP102 10.100.100.12/24   EP202 10.200.200.12/24
 ```
 
 ### DC fabric
@@ -90,8 +90,8 @@ EP-REMOTE 10.100.100.12/24   EP-REMOTE2 10.200.200.12/24
   - `service instance 200` — `encapsulation dot1q 200`
 - Both PE01 EFPs use `rewrite ingress tag pop 1 symmetric` so the tag is
   removed on ingress and restored on egress.
-- PE02 Gi4 is the remote AC toward EP-REMOTE (untagged EFP 100).
-- PE02 Gi3 is the remote AC toward EP-REMOTE2 (untagged EFP 200).
+- PE02 Gi4 is the remote AC toward EP102 (untagged EFP 100).
+- PE02 Gi3 is the remote AC toward EP202 (untagged EFP 200).
 - EVPN VPWS instances `100` and `200` are configured on both PEs.
 - The services are point-to-point and use SRv6 encapsulation.
 - PE loopbacks:
@@ -114,7 +114,7 @@ PE01 ── P01 / P02 ── PE02
 ### Traffic path
 
 ```text
-EP-DC
+EP101
   → LF01 E1/6 (VLAN 100)
   → LF01 VXLAN VNI 10000
   → SPN01
@@ -125,9 +125,9 @@ EP-DC
   → P01 or P02 (ECMP)
   → PE02
   → PE02 Gi4 EFP 100 (untagged)
-  → EP-REMOTE
+  → EP102
 
-EP-DC2
+EP201
   → LF02 E1/2 (VLAN 200)
   → LF02 VXLAN VNI 20000
   → SPN01
@@ -138,7 +138,7 @@ EP-DC2
   → P01 or P02 (ECMP)
   → PE02
   → PE02 Gi3 EFP 200 (untagged)
-  → EP-REMOTE2
+  → EP202
 ```
 
 ## Platforms and versions
@@ -149,7 +149,7 @@ EP-DC2
 | Cisco Nexus 9000v | LF02, BL01 | NX-OS 10.6(3) |
 | Cisco XRd vRouter | P01, P02 | IOS XR 26.2.2 |
 | Cisco Catalyst 8000V | PE01, PE02 | IOS XE 26.02.01 |
-| Linux host | EP-DC, EP-REMOTE, EP-DC2, EP-REMOTE2 | Debian GNU/Linux 12 (bookworm), kernel 6.1.0-54-cloud-amd64 |
+| Linux host | EP101, EP102, EP201, EP202 | Debian GNU/Linux 12 (bookworm), kernel 6.1.0-54-cloud-amd64 |
 | EVE-NG | Lab server | 7.4.0-2-PRO |
 
 ## IP plan
@@ -179,10 +179,10 @@ EP-DC2
 
 | Host | IP | Gateway | Attachment |
 |---|---|---|---|
-| EP-DC | `10.100.100.11/24` | `10.100.100.1` | LF01 E1/6, VLAN 100 |
-| EP-REMOTE | `10.100.100.12/24` | `10.100.100.1` | PE02 Gi4, EFP 100 |
-| EP-DC2 | `10.200.200.11/24` | — (same-subnet L2) | LF02 E1/2, VLAN 200 |
-| EP-REMOTE2 | `10.200.200.12/24` | — (same-subnet L2) | PE02 Gi3, EFP 200 |
+| EP101 | `10.100.100.11/24` | `10.100.100.1` | LF01 E1/6, VLAN 100 |
+| EP102 | `10.100.100.12/24` | `10.100.100.1` | PE02 Gi4, EFP 100 |
+| EP201 | `10.200.200.11/24` | — (same-subnet L2) | LF02 E1/2, VLAN 200 |
+| EP202 | `10.200.200.12/24` | — (same-subnet L2) | PE02 Gi3, EFP 200 |
 
 ## Link plan
 
@@ -191,16 +191,16 @@ EP-DC2
 | SPN01 | E1/1 | LF01 | E1/1 | OSPF underlay |
 | SPN01 | E1/2 | LF02 | E1/1 | OSPF underlay |
 | SPN01 | E1/3 | BL01 | E1/1 | OSPF underlay |
-| LF01 | E1/6 | EP-DC | e0 | Access VLAN 100 |
+| LF01 | E1/6 | EP101 | e0 | Access VLAN 100 |
 | BL01 | E1/4 | PE01 | Gi4 | L2 trunk, VLAN 100 + 200 |
 | P01 | Gi0/0/0/0 | PE01 | Gi1 | IS-IS |
 | P02 | Gi0/0/0/0 | PE01 | Gi2 | IS-IS |
 | P01 | Gi0/0/0/1 | PE02 | Gi1 | IS-IS |
 | P02 | Gi0/0/0/1 | PE02 | Gi2 | IS-IS |
 | P01 | Gi0/0/0/4 | P02 | Gi0/0/0/4 | Direct P core link |
-| PE02 | Gi4 | EP-REMOTE | e0 | L2 AC, EFP 100 |
-| LF02 | E1/2 | EP-DC2 | e0 | Access VLAN 200 |
-| PE02 | Gi3 | EP-REMOTE2 | e0 | L2 AC, EFP 200 |
+| PE02 | Gi4 | EP102 | e0 | L2 AC, EFP 100 |
+| LF02 | E1/2 | EP201 | e0 | Access VLAN 200 |
+| PE02 | Gi3 | EP202 | e0 | L2 AC, EFP 200 |
 
 ## Validation
 
@@ -221,10 +221,10 @@ EVPN VPWS:
   PE02 VC 200  up
 
 Endpoint test:
-  EP-DC 10.100.100.11 → EP-REMOTE 10.100.100.12 : 0% loss
-  EP-REMOTE 10.100.100.12 → EP-DC 10.100.100.11 : 0% loss
-  EP-DC2 10.200.200.11 → EP-REMOTE2 10.200.200.12 : 0% loss
-  EP-REMOTE2 10.200.200.12 → EP-DC2 10.200.200.11 : 0% loss
+  EP101 10.100.100.11 → EP102 10.100.100.12 : 0% loss
+  EP102 10.100.100.12 → EP101 10.100.100.11 : 0% loss
+  EP201 10.200.200.11 → EP202 10.200.200.12 : 0% loss
+  EP202 10.200.200.12 → EP201 10.200.200.11 : 0% loss
 ```
 
 More detail: [docs/validation.md](docs/validation.md)
@@ -245,7 +245,7 @@ Captured running configurations are in:
 - [`configs/nxos/`](configs/nxos) — SPN01, LF01, LF02, BL01
 - [`configs/iosxr/`](configs/iosxr) — P01, P02
 - [`configs/iosxe/`](configs/iosxe) — PE01, PE02
-- [`configs/hosts/`](configs/hosts) — EP-DC, EP-REMOTE, EP-DC2, EP-REMOTE2
+- [`configs/hosts/`](configs/hosts) — EP101, EP102, EP201, EP202
 
 Passwords, secrets, SNMP communities, and keys have been redacted. Some
 captured configurations may contain residual test stanzas from earlier lab

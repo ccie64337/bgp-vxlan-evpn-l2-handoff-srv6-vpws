@@ -7,7 +7,7 @@ These are captured running configurations from the EVE-NG lab.
 | `nxos/` | SPN01, LF01, LF02, BL01 |
 | `iosxr/` | P01, P02 |
 | `iosxe/` | PE01, PE02 |
-| `hosts/` | EP-DC, EP-REMOTE |
+| `hosts/` | EP101, EP102, EP201, EP202 |
 
 ## Redaction
 
