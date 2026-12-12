@@ -12,7 +12,7 @@ Endpoints:
 
 Validation: 0% loss for both endpoint pairs.
 
-VLAN 200 uses a distributed anycast gateway at 10.200.200.1 on LF02 and BL01; cross-VLAN routing between VLAN 100 and VLAN 200 is validated.</description>
+VLAN 200 uses a distributed anycast gateway at 10.200.200.254 on LF02 and BL01; cross-VLAN routing between VLAN 100 and VLAN 200 is validated.</description>
   <topology>
     <nodes>
       <node id="1" name="SPN01" type="qemu" template="nxosv9k" image="nxosv9k-10.6.4.M" console="telnet" cpu="4" cpulimit="0" ram="8192" ethernet="8" uuid="b6fce517-6c47-41db-9928-80dc69b73c9b" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -enable-kvm -cpu host" qemu_version="4.1.0" qemu_arch="x86_64" qemu_nic="e1000" eth_format="E{1}/{1-128}" eth_name="[&quot;Mgmt0&quot;]" delay="0" sat="-1" icon="nexus-9k.png" width="0" config="0" left="950" top="485">

@@ -53,7 +53,7 @@ Topology GIF view: [topology.gif](topology/topology.gif)
 - **WAN underlay:** IS-IS `CORE`
 - **VPWS:** EVPN VPWS, VC `100` and VC `200`
 - **Endpoint subnets:** `10.100.100.0/24` and `10.200.200.0/24`
-- **Anycast gateways:** `10.100.100.1` for VLAN 100, `10.200.200.1` for VLAN 200
+- **Anycast gateways:** `10.100.100.1` for VLAN 100, `10.200.200.254` for VLAN 200
 - **VLANs:** `100` and `200`
 - **VXLAN VNIs:** `10000` (VLAN 100), `20000` (VLAN 200)
 - **VRF:** `gpo`
@@ -198,8 +198,8 @@ EP201
 |---|---|---|---|
 | EP101 | `10.100.100.11/24` | `10.100.100.1` | LF01 E1/6, VLAN 100 |
 | EP102 | `10.100.100.12/24` | `10.100.100.1` | PE02 Gi4, EFP 100 |
-| EP201 | `10.200.200.11/24` | `10.200.200.1` | LF02 E1/2, VLAN 200 |
-| EP202 | `10.200.200.12/24` | `10.200.200.1` | PE02 Gi3, EFP 200 |
+| EP201 | `10.200.200.11/24` | `10.200.200.254` | LF02 E1/2, VLAN 200 |
+| EP202 | `10.200.200.12/24` | `10.200.200.254` | PE02 Gi3, EFP 200 |
 
 ## Link plan
 

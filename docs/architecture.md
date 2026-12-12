@@ -40,9 +40,9 @@ The DC and WAN use separate control planes:
 - OSPF process: `UNDERLAY`
 - OSPF area: `0.0.0.0`
 - VLAN 100: `10.100.100.0/24`
-- Anycast gateways: `10.100.100.1` for VLAN 100 and `10.200.200.1` for VLAN 200
+- Anycast gateways: `10.100.100.1` for VLAN 100 and `10.200.200.254` for VLAN 200
 - VLAN 100 VNI: `10000`
-- VLAN 200: `10.200.200.0/24` with anycast gateway `10.200.200.1`
+- VLAN 200: `10.200.200.0/24` with anycast gateway `10.200.200.254`
 - VLAN 200 VNI: `20000`
 - Tenant VRF: `gpo`
 - L3 VNI: `50000`

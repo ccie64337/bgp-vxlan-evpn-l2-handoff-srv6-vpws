@@ -50,10 +50,10 @@ BGP EVPN PE01 ↔ PE02: up
 
 ```text
 VLAN 100 gateway: 10.100.100.1
-VLAN 200 gateway: 10.200.200.1
+VLAN 200 gateway: 10.200.200.254
 
-EP201 → 10.200.200.1: 0% loss
-EP202 → 10.200.200.1: 0% loss
+EP201 → 10.200.200.254: 0% loss
+EP202 → 10.200.200.254: 0% loss
 EP201 → 10.100.100.11: 0% loss (inter-VLAN)
 EP202 → 10.100.100.12: 0% loss (inter-VLAN)
 ```
