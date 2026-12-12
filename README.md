@@ -16,6 +16,22 @@ The design demonstrates:
 
 ![BGP VXLAN EVPN L2 handoff topology](topology/topology.png)
 
+## About
+
+This lab demonstrates a BGP EVPN/VXLAN data center fabric that hands off
+Layer 2 VLANs to two C8000v EVPN VPWS provider edges. The PEs are connected
+over an IPv6 IS-IS/SRv6 WAN built on two XRd P routers, with no direct
+PE-to-PE link.
+
+EVPN VPWS over SRv6 provides point-to-point Layer 2 services for VLAN 100 and
+VLAN 200. The PE attachment circuits are Ethernet Flow Points (EFP). PE01 uses
+802.1Q EFPs for `dot1q 100`/`dot1q 200` with ingress tag-pop and egress
+tag-push rewrite; PE02 uses untagged EFPs toward EP102 and EP202. BGP EVPN
+signals VC 100 and VC 200, and the Ethernet data plane (EDP) is carried as
+Ethernet over SRv6.
+
+
+
 Animated topology: [topology.gif](topology/topology.gif)
 
 > The editable source of truth is [`topology/topology.drawio`](topology/topology.drawio);
