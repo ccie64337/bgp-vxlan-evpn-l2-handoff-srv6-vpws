@@ -306,5 +306,7 @@ Layer 2 handoff, so the service configuration is different.
 
 ## Credentials
 
-All credentials, password hashes, SNMP keys, and tokens have been redacted.
-Replace the placeholders before rebuilding the lab.
+Device usernames and passwords are documented in
+[`CREDENTIALS.md`](CREDENTIALS.md). This repository is private; do not publish
+the credentials file or the lab configuration files. Rotate the credentials
+before exposing the lab to a shared or untrusted network.
