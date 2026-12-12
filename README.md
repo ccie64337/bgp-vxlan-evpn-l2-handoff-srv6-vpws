@@ -54,11 +54,10 @@ Topology GIF view: [topology.gif](topology/topology.gif)
 - **VPWS:** EVPN VPWS, VC `100` and VC `200`
 - **Endpoint subnets:** `10.100.100.0/24` and `10.200.200.0/24`
 - **Anycast gateways:** `10.100.100.254` for VLAN 100, `10.200.200.254` for VLAN 200
-- **VLANs:** `100`, `200`, plus L3 transit VLAN `2000`
+- **VLANs:** `100` and `200`
 - **VXLAN VNIs:** `10000` (VLAN 100), `20000` (VLAN 200)
 - **VRF:** `prod`
 - **L3 VNI:** `50000`
-- **L3 transit VLAN:** `2000`, SVI `10.200.0.1/24`, no access ports
 
 ## Design
 
@@ -88,9 +87,6 @@ EP102 10.100.100.12/24   EP202 10.200.200.12/24
 - **BL01** is the border VTEP and the Layer 2 handoff point toward PE01.
 - VLAN 100 uses VNI `10000`; VLAN 200 uses VNI `20000`.
 - The tenant VRF is `prod`, using L3 VNI `50000`.
-- VLAN 2000 is the L3 VNI transit VLAN for `prod`; its SVI is
-  `10.200.0.1/24`. It has no access ports and does not carry endpoint traffic.
-  It provides the EVPN Layer 3 path for the VLAN 100/200 anycast gateways.
 - All Nexus 9000v underlay links use point-to-point OSPF and MTU `9216`.
 
 ### WAN / SP

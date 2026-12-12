@@ -46,8 +46,6 @@ The DC and WAN use separate control planes:
 - VLAN 200 VNI: `20000`
 - Tenant VRF: `prod`
 - L3 VNI: `50000`
-- L3 transit VLAN: `2000`
-- L3 transit SVI: `10.200.0.1/24` in VRF `prod`
 
 The Nexus 9000v underlay links are point-to-point and use MTU `9216`.
 
@@ -60,9 +58,6 @@ The Nexus 9000v underlay links are point-to-point and use MTU `9216`.
 - BL01 is the border VTEP that hands VLAN 100 and VLAN 200 to PE01.
 - SPN01 provides underlay reachability between the leaves.
 - The EVPN/VXLAN fabric does not extend across the WAN.
-- VLAN 2000 is the L3 VNI transit VLAN. Its SVI is not an endpoint gateway and
-  has no access ports; it maps VRF `prod` to VNI `50000` for inter-VLAN EVPN
-  routing.
 
 ## WAN / SP
 
