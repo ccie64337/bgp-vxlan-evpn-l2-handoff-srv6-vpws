@@ -1,6 +1,6 @@
-# DCI L2 Handoff — EVPN VPWS over SRv6 Lab
+# BGP VXLAN EVPN L2 Handoff — SRv6 VPWS Lab
 
-A DCI Layer 2 handoff lab built in EVE-NG. Two VLANs are stretched between a
+A BGP VXLAN EVPN Layer 2 handoff lab built in EVE-NG. Two VLANs are stretched between a
 Nexus 9000v EVPN/VXLAN fabric and remote endpoints through EVPN VPWS
 services carried over an SRv6 WAN.
 
@@ -14,7 +14,7 @@ The design demonstrates:
 - Direct P01 ↔ P02 connectivity, with no PE-to-PE link
 - Endpoint-to-endpoint Layer 2 reachability
 
-![DCI L2 handoff topology](topology/topology.png)
+![BGP VXLAN EVPN L2 handoff topology](topology/topology.png)
 
 Animated topology: [topology.gif](topology/topology.gif)
 

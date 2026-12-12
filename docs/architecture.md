@@ -2,7 +2,7 @@
 
 ## Overview
 
-This lab provides a Layer 2 DCI handoff between a local EVPN/VXLAN fabric and
+This lab provides a BGP VXLAN EVPN Layer 2 handoff between a local fabric and
 remote Linux endpoints. Two Layer 2 domains are extended with EVPN VPWS over
 an SRv6 WAN.
 
