@@ -119,9 +119,10 @@ EP102 10.100.100.12/24   EP202 10.200.200.12/24
 
 ### Logical pseudowire
 
-The dashed purple line between PE01 and PE02 is a **logical EVPN VPWS
-pseudowire**, not a physical link. It represents VC 100 signaled between the
-two PEs and carried over SRv6 through P01/P02. The physical underlay remains:
+The dashed purple line is drawn **directly between PE01 and PE02** as a
+**logical EVPN VPWS pseudowire**, not a physical link. It represents VC 100
+and VC 200 signaled between the two PEs and carried over SRv6. The physical
+underlay remains:
 
 ```text
 PE01 ── P01 / P02 ── PE02
